@@ -82,6 +82,11 @@
             background: #a3bfa3;
         }
     </style>
+<style>
+/* Phone comfort: stops sideways scrolling and stops iPhones zooming in when a form box is tapped */
+html, body { max-width: 100%; overflow-x: hidden; }
+@media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
+</style>
 </head>
 <body class="antialiased selection:bg-sage-200 selection:text-sage-900">
 
