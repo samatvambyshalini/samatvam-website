@@ -205,7 +205,7 @@ const SITE = {
     thanks: "Thank you for your support and patience."
   },
 
-  reviewsIntro: "If your time in class has meant something to you, I would love to hear it. A few kind words is all it takes.",
+  reviewsIntro: "Read what students have shared. If you have practiced with me, I would love to hear your experience: what has helped, and anything I could do better.",
   // Add real reviews with permission. Example of one review:
   // { text: "I leave every class feeling calmer.", name: "Student name" },
   reviews: [
@@ -693,28 +693,35 @@ const SITE = {
 
 <!-- 6. CLIENT TESTIMONIALS -->
         <section id="testimonials" class="py-20 bg-cream-100/70 border-t border-sage-200/60">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="text-center max-w-2xl mx-auto space-y-3 mb-12">
 <span class="text-xs font-semibold tracking-widest text-terracotta uppercase bg-cream-200 px-3 py-1 rounded-full">Student Stories</span>
-<h2 class="font-serif text-3xl sm:text-4xl text-sage-900 font-normal">Kind Words</h2>
+<h2 class="font-serif text-3xl sm:text-4xl text-sage-900 font-normal">Student Voices</h2>
 <p id="reviewsIntroText" class="text-sage-700 text-xs sm:text-sm font-light"></p>
 </div>
 
-<div id="review" class="scroll-mt-24 max-w-xl mx-auto">
+<div id="reviewLayout" class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-14 items-start">
+
+<div id="reviewsCol">
+<h3 class="font-serif text-xl text-sage-900 mb-8">What students say</h3>
+<div id="reviewGrid" class="grid grid-cols-1 gap-8"></div>
+</div>
+
+<div id="review" class="scroll-mt-24">
 <div id="reviewFormWrap">
 <form onsubmit="submitReview(event)" class="relative bg-cream-50 p-6 sm:p-8 rounded-3xl border border-sage-200/80 shadow-sm space-y-4">
-<div class="text-center space-y-2">
-<h3 class="font-serif text-2xl text-sage-900">Leave your experience</h3>
-<p class="text-xs sm:text-sm text-sage-700 font-light leading-relaxed">Your words help others feel at ease taking their first step. There is no right or wrong way to write it.</p>
+<div class="space-y-2">
+<h3 class="font-serif text-xl text-sage-900">Share your experience</h3>
+<p class="text-xs sm:text-sm text-sage-700 font-light leading-relaxed">Tell me what has helped you, and anything I could do better. Your words also help someone new feel at ease taking their first step.</p>
 </div>
 <input id="rv-name" type="text" required maxlength="60" placeholder="Your name" class="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-sage-200 text-sm">
 <div>
-<textarea id="rv-story" required minlength="10" maxlength="1200" rows="5" placeholder="What has your practice meant to you? How do you feel in class, or after it?" class="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-sage-200 text-sm"></textarea>
-<p class="text-[11px] text-sage-600 mt-2">Not sure what to write? You could begin with: &ldquo;Before yoga I felt&hellip; Now I notice&hellip;&rdquo;</p>
+<textarea id="rv-story" required minlength="10" maxlength="1200" rows="5" placeholder="What has your practice meant to you? What do you enjoy, and what could be better?" class="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-sage-200 text-sm"></textarea>
+<p class="text-[11px] text-sage-600 mt-2">Not sure where to begin? Try: &ldquo;What I enjoy most is&hellip; Something that would help me is&hellip;&rdquo;</p>
 </div>
 <input id="rv-site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-<label class="flex items-start gap-3 text-xs text-sage-800"><input id="rv-consent" type="checkbox" required class="mt-0.5"><span>I am happy for my words to be shared on this website after Shalini has read them.</span></label>
-<button type="submit" class="w-full py-3.5 bg-sage-800 hover:bg-sage-900 text-cream-50 font-semibold uppercase tracking-wide rounded-2xl text-xs transition">Send my kind words</button>
+<label class="flex items-start gap-3 text-xs text-sage-800"><input id="rv-consent" type="checkbox" class="mt-0.5"><span>You may share my words on this website after you have read them. Leave this unticked to keep my message private.</span></label>
+<button type="submit" class="w-full py-3.5 bg-sage-800 hover:bg-sage-900 text-cream-50 font-semibold uppercase tracking-wide rounded-2xl text-xs transition">Send my experience</button>
 <p id="rv-msg" class="text-center text-sm text-sage-700"></p>
 <p class="text-center text-[11px] text-sage-600">Shalini reads every message before anything is shared.</p>
 </form>
@@ -722,9 +729,6 @@ const SITE = {
 <div class="text-center mt-6" id="reviewCta"></div>
 </div>
 
-<div class="mt-16">
-<h3 class="font-serif text-xl text-sage-900 text-center mb-8">From our students</h3>
-<div id="reviewGrid" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
 </div>
 </div>
 </section>
@@ -990,16 +994,17 @@ async function submitReview(e) {
   const reset = () => { $id('rv-name').value = ''; $id('rv-story').value = ''; $id('rv-consent').checked = false; };
   if (!SITE.links.attendanceApi) {
     // Until the class sheet is connected, the words go to Shalini as a ready-written message.
-    const text = 'Hi Shalini, here are a few words about my experience, for your website. I am happy for you to share them.\n\n"' + story + '"\n\n- ' + name;
+    const ok = $id('rv-consent').checked;
+    const text = 'Hi Shalini, here is my experience. ' + (ok ? 'You may share it on your website.' : 'This is just for you, please keep it private.') + '\n\n"' + story + '"\n\n- ' + name;
     if (sendMessage(text, 'Kind words for the website')) { msg.textContent = 'Thank you. Your message is ready. Please press Send so it reaches Shalini.'; reset(); }
     else msg.textContent = 'Sorry, we could not open a message. Please use the Contact section instead.';
     return;
   }
   msg.textContent = 'Sending...';
   try {
-    const u = SITE.links.attendanceApi + '?action=review&name=' + encodeURIComponent(name) + '&story=' + encodeURIComponent(story) + '&consent=yes';
+    const u = SITE.links.attendanceApi + '?action=review&name=' + encodeURIComponent(name) + '&story=' + encodeURIComponent(story) + '&consent=' + ($id('rv-consent').checked ? 'yes' : 'no');
     const r = await (await fetch(u)).json();
-    if (r.ok) { msg.textContent = 'Thank you. Your words will appear once Shalini has read them.'; reset(); }
+    if (r.ok) { msg.textContent = 'Thank you. Shalini will read your message personally.'; reset(); }
     else msg.textContent = 'Sorry, that did not go through. Please check what you wrote and try again.';
   } catch (err) { msg.textContent = 'Something went wrong. Please try again in a moment.'; }
 }
@@ -1008,7 +1013,10 @@ function renderReviews(list) {
   $id('reviewGrid').innerHTML = list.length ? list.map(r => {
     const nm = String(r.name || 'A student').trim() || 'A student';
     return '<div><div class="relative bg-cream-50 p-6 pt-4 rounded-3xl border border-sage-200/80 shadow-sm"><span class="font-serif text-5xl leading-none text-terracotta block h-8">&ldquo;</span><p class="text-sm text-sage-800 leading-relaxed italic">' + esc(r.text) + '</p><span class="absolute -bottom-2 left-10 w-4 h-4 bg-cream-50 border-b border-r border-sage-200/80 rotate-45"></span></div><div class="flex items-center gap-3 mt-5 pl-6"><div class="w-8 h-8 rounded-full bg-sage-200 text-sage-800 flex items-center justify-center font-serif text-sm">' + esc(nm.charAt(0).toUpperCase()) + '</div><span class="text-xs font-semibold text-sage-900">' + esc(nm) + '</span></div></div>';
-  }).join('') : '<p class="md:col-span-3 text-center text-sage-600 text-sm font-light">Student stories will be shared here soon.</p>';
+  }).join('') : '';
+  const has = list.length > 0, lay = $id('reviewLayout');
+  $id('reviewsCol').classList.toggle('hidden', !has);
+  lay.classList.toggle('lg:grid-cols-2', has); lay.classList.toggle('max-w-xl', !has); lay.classList.toggle('mx-auto', !has);
 }
 function sendMessage(msg, subject) {
   const L = SITE.links;
