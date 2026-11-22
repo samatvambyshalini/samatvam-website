@@ -895,6 +895,7 @@ const SITE = {
     <script>
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $id = i => document.getElementById(i);
+function previewOn() { return /[?&]preview\b/.test(location.search); }
 function renderSite() {
   const L = SITE.links, P = SITE.photos;
   [['heroPhoto','hero'],['aboutPhoto','about'],['classPhoto','classCard']].forEach(([id,k]) => { if (P[k]) { $id(id).src = P[k]; $id(id).style.objectPosition = 'center 25%'; } });
@@ -938,7 +939,7 @@ function renderSite() {
   $id('circleGrid').innerHTML = SITE.circle.map(c =>
     '<div class="bg-cream-50 p-6 rounded-3xl border border-sage-200/80 space-y-3 shadow-sm"><div class="flex items-center justify-between"><div class="p-2 bg-sage-200 rounded-lg text-sage-700"><i data-lucide="' + esc(c.icon) + '" class="w-5 h-5"></i></div><span class="text-[10px] font-semibold tracking-wider text-terracotta uppercase">' + esc(c.status) + '</span></div><h3 class="font-serif text-lg text-sage-900">' + esc(c.title) + '</h3><p class="text-xs text-sage-800 leading-relaxed font-light">' + esc(c.text) + '</p></div>').join('');
   $id('contactIntroText').textContent = SITE.contactIntro;
-  if (L.attendanceApi) { ['mine','navMine','navMineM','reviewFormWrap'].forEach(i => $id(i).classList.remove('hidden')); $id('navMineM').classList.add('block'); }
+  if (L.attendanceApi || previewOn()) { ['mine','navMine','navMineM','reviewFormWrap'].forEach(i => $id(i).classList.remove('hidden')); $id('navMineM').classList.add('block'); }
   $id('contactEmailText').textContent = L.email || 'Use the message form';
   $id('contactPhoneText').textContent = L.phone || (L.whatsapp ? 'Message me on WhatsApp' : 'Use the message form');
   const extra = [['Instagram', L.instagram, 'instagram'], ['Google Business Profile', L.googleBusiness, 'map-pin'], ['Website', L.website, 'globe']].filter(x => x[1]);
@@ -949,6 +950,7 @@ function renderSite() {
 async function checkClasses(e) {
   e.preventDefault();
   const out = $id('mineResult'), box = 'bg-cream-50 p-6 rounded-3xl border border-sage-200/80 shadow-sm ';
+  if (!SITE.links.attendanceApi) { out.innerHTML = '<div class="' + box + 'text-center text-sm text-sage-800">This page is not connected to the class sheet yet. It will work once the Web app link is added.</div>'; return; }
   out.innerHTML = '<p class="text-center text-sage-600 text-sm">Looking up your classes...</p>';
   try {
     const u = SITE.links.attendanceApi + '?email=' + encodeURIComponent($id('mine-email').value.trim()) + '&code=' + encodeURIComponent($id('mine-code').value.trim());
@@ -970,7 +972,9 @@ async function checkClasses(e) {
 async function submitReview(e) {
   e.preventDefault();
   if ($id('rv-site').value) return;
-  const msg = $id('rv-msg'); msg.textContent = 'Sending...';
+  const msg = $id('rv-msg');
+  if (!SITE.links.attendanceApi) { msg.textContent = 'This form is not connected yet. It will work once the Web app link is added.'; return; }
+  msg.textContent = 'Sending...';
   try {
     const u = SITE.links.attendanceApi + '?action=review&name=' + encodeURIComponent($id('rv-name').value.trim()) + '&story=' + encodeURIComponent($id('rv-story').value.trim()) + '&consent=yes';
     const r = await (await fetch(u)).json();
@@ -999,7 +1003,7 @@ function nextClassDate(day, time) {
 // One tap: opens a ready-written message to Shalini. The student only adds their name and sends.
 function goMine() { const s = document.getElementById('mine'); if (s) s.scrollIntoView({ behavior: 'smooth' }); setTimeout(() => { const e = document.getElementById('mine-email'); if (e) e.focus({ preventScroll: true }); }, 600); }
 function bookSlot(btn) {
-  if (SITE.links.attendanceApi) { goMine(); return; }
+  if (SITE.links.attendanceApi || previewOn()) { goMine(); return; }
   const d = nextClassDate(btn.dataset.day, btn.dataset.time);
   const when = d ? d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : btn.dataset.day;
   const mode = btn.dataset.mode ? ', ' + btn.dataset.mode : '';
@@ -1007,7 +1011,7 @@ function bookSlot(btn) {
   if (!sendMessage(msg, 'Class booking')) goContact('General question');
 }
 function bookGeneral() {
-  if (SITE.links.attendanceApi) { goMine(); return; }
+  if (SITE.links.attendanceApi || previewOn()) { goMine(); return; }
   if (!sendMessage('Hi Shalini, I would like to book a class. My name is ', 'Class booking')) goContact('General question');
 }
 </script>
