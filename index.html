@@ -1290,5 +1290,19 @@ function bookGeneral() {
   });
 })();
 </script>
+    
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("/service-worker.js")
+        .then(() => console.log("Samatvam app is ready"))
+        .catch((error) =>
+          console.error("Service worker registration failed:", error)
+        );
+    });
+  }
+</script>
+
 </body>
 </html>
