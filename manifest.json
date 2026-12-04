@@ -1,0 +1,12 @@
+
+{
+  "name": "Samatvam by Shalini",
+  "short_name": "Samatvam",
+  "description": "Yoga, mind-body wellness and meditation",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fdfbf7",
+  "theme_color": "#233223"
+}
